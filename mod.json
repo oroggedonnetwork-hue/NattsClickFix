@@ -7,21 +7,19 @@
     "name": "NattsClickFix",
     "version": "v1.0.0",
     "developer": "Nattsukii",
-    "description": "Predictively delays a potentially lethal early input by up to 12 rendered frames (48 physics ticks). Press F6 to toggle.",
+    "description": "Predictively delays potentially lethal inputs by up to 60 rendered frames. Press F6 to toggle.",
     "settings": {
-        "mode": {
-            "name": "Click Correction",
-            "description": "Maximum prediction window: 12 rendered frames (48 physics ticks). Disabled passes inputs through unchanged.",
-            "type": "string",
-            "default": "12 Frames",
-            "one-of": [
-                "Disabled",
-                "12 Frames"
-            ]
+        "max-frames": {
+            "name": "Maximum Buffer",
+            "description": "Maximum prediction window in rendered frames (1-60).",
+            "type": "int",
+            "default": 12,
+            "min": 1,
+            "max": 60
         },
         "cycle-mode": {
             "name": "Toggle Correction Key",
-            "description": "Toggles click correction on/off while playing a level.",
+            "description": "Toggles click correction on/off while playing.",
             "type": "keybind",
             "default": [
                 "F6"
@@ -30,19 +28,19 @@
         },
         "buffer-releases": {
             "name": "Buffer Releases (Wave)",
-            "description": "Also delay <cy>releases</c> in wave, where letting go at the wrong tick kills just like pressing does.",
+            "description": "Also delay releases in wave.",
             "type": "bool",
             "default": true
         },
         "ignore-two-player": {
             "name": "Ignore 2-Player Mode",
-            "description": "Plays <cy>2-Player</c> levels like normal dual: every click and jump key controls both players. Levels built around split controls can become impossible.",
+            "description": "Treat 2-player levels like normal dual.",
             "type": "bool",
             "default": false
         },
         "jump-horizon": {
             "name": "Click-Mode Lookahead",
-            "description": "Most ticks to look ahead after a click in cube, robot, ball and spider. A prediction normally ends sooner: when you land or reach the next orb.",
+            "description": "Maximum simulation lookahead for click-based modes.",
             "type": "int",
             "default": 120,
             "min": 16,
@@ -50,7 +48,7 @@
         },
         "hold-horizon": {
             "name": "Flying-Mode Lookahead",
-            "description": "Most ticks to look ahead after an input in wave and UFO. A prediction normally ends sooner: a few ticks after your next click, timed from your own recent rhythm.",
+            "description": "Maximum simulation lookahead for hold-based modes.",
             "type": "int",
             "default": 24,
             "min": 4,
@@ -58,7 +56,7 @@
         },
         "self-check": {
             "name": "Prediction Self-Check (Debug)",
-            "description": "Every 30 ticks, predicts where you'll be 30 ticks later with no input and logs how far off the prediction was. Useful for checking accuracy on a level.",
+            "description": "Compares predicted and actual player movement.",
             "type": "bool",
             "default": false
         }

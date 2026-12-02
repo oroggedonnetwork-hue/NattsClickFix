@@ -143,7 +143,7 @@ class $modify(PIBPlayLayer, PlayLayer) {
 namespace {
     bool shouldIntercept(GJBaseGameLayer* layer, int button) {
         if (button != 1) return false;
-        if (settings().maxDelay <= 0) return false;
+        if (!settings().enabled || settings().maxDelay <= 0) return false;
         if (InputQueue::isFiring() || Simulator::get().active()) return false;
         auto play = currentPlayLayer();
         if (!play || play != layer) return false;
@@ -390,9 +390,9 @@ $on_mod(Loaded) {
     listenForKeybindSettingPresses("cycle-mode", [](Keybind const&, bool down, bool repeat, double) {
         if (!down || repeat || !currentPlayLayer()) return false;
         cycleMode();
-        log::info("NattsClickFix {}", settings().maxDelay > 0 ? "enabled (12-frame window)" : "disabled");
+        log::info("NattsClickFix {}", settings().enabled ? "enabled" : "disabled");
         return true;
     });
 
-    log::info("NattsClickFix loaded. Mode: {}", currentModeName());
+    log::info("NattsClickFix loaded. Correction: {}", settings().enabled ? "enabled" : "disabled");
 }

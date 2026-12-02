@@ -2,17 +2,24 @@
 
 #include <Geode/loader/Mod.hpp>
 #include <Geode/loader/SettingV3.hpp>
+#include <algorithm>
 
 using namespace geode::prelude;
 
 namespace pib {
     namespace {
         Settings g_settings;
+        bool g_enabled = true;
 
         void reload() {
             auto mod = Mod::get();
-            auto mode = mod->getSettingValue<std::string>("mode");
-            g_settings.maxDelay = kModeTicks[modeIndexForName(mode)];
+            int frames = static_cast<int>(
+                mod->getSettingValue<int64_t>("max-frames")
+            );
+
+            frames = std::clamp(frames, 1, 60);
+            g_settings.maxDelay = frames * 4;
+            g_settings.enabled = g_enabled;
             g_settings.bufferReleases = mod->getSettingValue<bool>("buffer-releases");
             g_settings.jumpHorizon = static_cast<int>(mod->getSettingValue<int64_t>("jump-horizon"));
             g_settings.holdHorizon = static_cast<int>(mod->getSettingValue<int64_t>("hold-horizon"));
@@ -25,21 +32,9 @@ namespace pib {
         return g_settings;
     }
 
-    int modeIndexForName(std::string_view name) {
-        for (size_t i = 0; i < kModeNames.size(); ++i) {
-            if (kModeNames[i] == name) return static_cast<int>(i);
-        }
-        return 0;
-    }
-
-    std::string_view currentModeName() {
-        return kModeNames[modeIndexForName(Mod::get()->getSettingValue<std::string>("mode"))];
-    }
-
     void cycleMode() {
-        auto next = modeIndexForName(currentModeName()) == 0 ? 1 : 0;
-        // Fires the setting-changed listener, which calls reload().
-        Mod::get()->setSettingValue<std::string>("mode", std::string(kModeNames[next]));
+        g_enabled = !g_enabled;
+        reload();
     }
 
     void initSettings(std::function<void()> onChanged) {
